@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block content %}
+{% if not prueba %}
+<div class="bg-red-100 text-red-800 p-4 rounded-lg">Prueba no encontrada.</div>
+{% else %}
+<h1 class="text-2xl font-bold mb-1">Evaluar: {{ prueba.producto }}</h1>
+<p class="text-sm text-gray-500 mb-4">
+    Lote {{ prueba.lote_prueba }} · Inicio {{ prueba.fecha_inicio }} ·
+    Vida util estimada {{ prueba.vida_util_estimada_dias }} dias ·
+    Estado: <span class="font-medium">{{ prueba.estado }}</span>
+</p>
+
+{% if prueba.estado != "En curso" %}
+<div class="bg-amber-100 text-amber-800 p-4 rounded-lg mb-4">
+    Esta prueba ya esta <strong>{{ prueba.estado }}</strong>. Puedes consultar su historial abajo,
+    pero no se esperan nuevas evaluaciones.
+</div>
+{% else %}
+<form hx-post="/evaluar/{{ prueba.id }}" hx-target="#resultado" hx-swap="innerHTML"
+      class="bg-white rounded-lg shadow p-4 grid grid-cols-1 md:grid-cols-2 gap-3 mb-6">
+    <div>
+        <label class="block text-sm text-gray-500 mb-1">Dia de evaluacion</label>
+        <input type="number" name="dia_evaluacion" value="{{ dia_sugerido }}" min="0" class="w-full border rounded p-2" required>
+    </div>
+    <div>
+        <label class="block text-sm text-gray-500 mb-1">Fecha de evaluacion</label>
+        <input type="date" name="fecha_evaluacion" value="{{ hoy }}" class="w-full border rounded p-2" required>
+    </div>
+    <div>
+        <label class="block text-sm text-gray-500 mb-1">Aspecto</label>
+        <select name="aspecto" class="w-full border rounded p-2">
+            <option>Normal</option><option>Alterado</option>
+        </select>
+    </div>
+    <div>
+        <label class="block text-sm text-gray-500 mb-1">Olor</label>
+        <select name="olor" class="w-full border rounded p-2">
+            <option>Normal</option><option>Alterado</option>
+        </select>
+    </div>
+    <div>
+        <label class="block text-sm text-gray-500 mb-1">Resultado general</label>
+        <select name="resultado_general" class="w-full border rounded p-2">
+            <option>Conforme</option><option>No conforme</option>
+        </select>
+    </div>
+    <div>
+        <label class="block text-sm text-gray-500 mb-1">Observacion (opcional)</label>
+        <input type="text" name="observacion" class="w-full border rounded p-2">
+    </div>
+    <div class="md:col-span-2">
+        <button class="bg-indigo-700 text-white rounded p-2 px-6">Guardar evaluacion</button>
+    </div>
+</form>
+<div id="resultado" class="mb-6"></div>
+{% endif %}
+
+<h2 class="text-lg font-semibold mb-2">Historial de evaluaciones de esta prueba</h2>
+<table class="w-full bg-white rounded-lg shadow overflow-hidden text-sm">
+    <thead class="bg-gray-200 text-left">
+        <tr>
+            <th class="p-2">Dia</th><th class="p-2">Fecha</th><th class="p-2">Aspecto</th>
+            <th class="p-2">Olor</th><th class="p-2">Resultado</th><th class="p-2">Observacion</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for e in historial %}
+        <tr class="border-t">
+            <td class="p-2">{{ e.dia_evaluacion }}</td>
+            <td class="p-2">{{ e.fecha_evaluacion }}</td>
+            <td class="p-2">{{ e.aspecto }}</td>
+            <td class="p-2">{{ e.olor }}</td>
+            <td class="p-2 {% if e.resultado_general == 'No conforme' %}text-red-600 font-medium{% endif %}">{{ e.resultado_general }}</td>
+            <td class="p-2 text-gray-500">{{ e.observacion or "-" }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="p-4 text-center text-gray-400">Sin evaluaciones registradas aun</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endif %}
+{% endblock %}

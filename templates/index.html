@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="text-2xl font-bold mb-4">Dashboard de Pruebas de Vida Util</h1>
+
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+    <div class="bg-white rounded-lg shadow p-4">
+        <p class="text-sm text-gray-500">En curso</p>
+        <p class="text-2xl font-bold">{{ conteo_estados.get("En curso", 0) }}</p>
+    </div>
+    <div class="bg-white rounded-lg shadow p-4">
+        <p class="text-sm text-gray-500">Finalizadas</p>
+        <p class="text-2xl font-bold text-emerald-600">{{ conteo_estados.get("Finalizada", 0) }}</p>
+    </div>
+    <div class="bg-white rounded-lg shadow p-4">
+        <p class="text-sm text-gray-500">Rechazadas</p>
+        <p class="text-2xl font-bold text-red-600">{{ conteo_estados.get("Rechazada", 0) }}</p>
+    </div>
+    <div class="rounded-lg shadow p-4 {% if atrasadas > 0 %}bg-red-600 text-white{% else %}bg-emerald-600 text-white{% endif %}">
+        <p class="text-sm opacity-80">Evaluaciones atrasadas</p>
+        <p class="text-2xl font-bold">{{ atrasadas }}</p>
+    </div>
+</div>
+
+<h2 class="text-lg font-semibold mb-2">Proximas evaluaciones (ordenadas por urgencia)</h2>
+<table class="w-full bg-white rounded-lg shadow overflow-hidden text-sm">
+    <thead class="bg-gray-200 text-left">
+        <tr>
+            <th class="p-2">Producto</th>
+            <th class="p-2">Lote</th>
+            <th class="p-2">Dia a evaluar</th>
+            <th class="p-2">Fecha objetivo</th>
+            <th class="p-2">Estado</th>
+            <th class="p-2">Responsable</th>
+            <th class="p-2"></th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for p in pendientes %}
+        <tr class="border-t {% if p.atrasada %}bg-red-50{% endif %}">
+            <td class="p-2">{{ p.producto }}</td>
+            <td class="p-2">{{ p.lote_prueba }}</td>
+            <td class="p-2">Dia {{ p.dia_evaluacion }}</td>
+            <td class="p-2">{{ p.fecha_objetivo }}</td>
+            <td class="p-2">
+                {% if p.atrasada %}
+                    <span class="text-red-600 font-semibold">Atrasada {{ -p.dias_para_evaluar }} dia(s)</span>
+                {% else %}
+                    <span class="text-gray-500">En {{ p.dias_para_evaluar }} dia(s)</span>
+                {% endif %}
+            </td>
+            <td class="p-2">{{ p.responsable }}</td>
+            <td class="p-2">
+                <a href="/evaluar/{{ p.id }}" class="text-indigo-700 hover:underline font-medium">Evaluar</a>
+            </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="p-4 text-center text-gray-400">No hay pruebas en curso con evaluaciones pendientes</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

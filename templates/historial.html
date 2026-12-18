@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="text-2xl font-bold mb-4">Historial de Pruebas de Vida Util</h1>
+<table class="w-full bg-white rounded-lg shadow overflow-hidden text-sm">
+    <thead class="bg-gray-200 text-left">
+        <tr>
+            <th class="p-2">Producto</th><th class="p-2">Lote</th><th class="p-2">Inicio</th>
+            <th class="p-2">Vida util (dias)</th><th class="p-2">Estado</th>
+            <th class="p-2">Ultima evaluacion</th><th class="p-2">Ultimo resultado</th>
+            <th class="p-2">Evaluaciones</th><th class="p-2"></th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for p in pruebas %}
+        <tr class="border-t">
+            <td class="p-2">{{ p.producto }}</td>
+            <td class="p-2">{{ p.lote_prueba }}</td>
+            <td class="p-2">{{ p.fecha_inicio }}</td>
+            <td class="p-2">{{ p.vida_util_estimada_dias }}</td>
+            <td class="p-2">
+                {% if p.estado == "Finalizada" %}<span class="text-emerald-600 font-medium">{{ p.estado }}</span>
+                {% elif p.estado == "Rechazada" %}<span class="text-red-600 font-medium">{{ p.estado }}</span>
+                {% else %}<span class="text-gray-700">{{ p.estado }}</span>{% endif %}
+            </td>
+            <td class="p-2">{{ p.ultima_fecha or "-" }}</td>
+            <td class="p-2 {% if p.ultimo_resultado == 'No conforme' %}text-red-600 font-medium{% endif %}">
+                {{ p.ultimo_resultado or "-" }}
+            </td>
+            <td class="p-2">{{ p.total_evaluaciones }}</td>
+            <td class="p-2"><a href="/evaluar/{{ p.id }}" class="text-indigo-700 hover:underline">Ver</a></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="9" class="p-4 text-center text-gray-400">Sin pruebas registradas</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="text-2xl font-bold mb-4">Nueva Prueba de Vida Util</h1>
+
+<form hx-post="/nueva-prueba" hx-target="#resultado" hx-swap="innerHTML"
+      class="bg-white rounded-lg shadow p-4 grid grid-cols-1 md:grid-cols-2 gap-3">
+    <div>
+        <label class="block text-sm text-gray-500 mb-1">Producto</label>
+        <input type="text" name="producto" class="w-full border rounded p-2" required>
+    </div>
+    <div>
+        <label class="block text-sm text-gray-500 mb-1">Lote de prueba</label>
+        <input type="text" name="lote_prueba" class="w-full border rounded p-2" required>
+    </div>
+    <div>
+        <label class="block text-sm text-gray-500 mb-1">Fecha de inicio</label>
+        <input type="date" name="fecha_inicio" value="{{ hoy }}" class="w-full border rounded p-2" required>
+    </div>
+    <div>
+        <label class="block text-sm text-gray-500 mb-1">Vida util estimada (dias)</label>
+        <input type="number" name="vida_util_estimada_dias" min="1" class="w-full border rounded p-2" required>
+    </div>
+    <div class="md:col-span-2">
+        <label class="block text-sm text-gray-500 mb-1">Responsable</label>
+        <input type="text" name="responsable" class="w-full border rounded p-2" required>
+    </div>
+    <div class="md:col-span-2">
+        <button class="bg-indigo-700 text-white rounded p-2 px-6">Crear prueba</button>
+    </div>
+</form>
+
+<div id="resultado" class="mt-4"></div>
+{% endblock %}
